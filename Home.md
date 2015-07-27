@@ -111,8 +111,6 @@ public void onAttach(Activity activity) {
 +    The `showGlobalContextActionBar` function as defined by the navigation drawer design guidelines, updates the action bar to show the global app 'context', rather than just what's in the current screen.
 +    `NavigationDrawerCallbacks` is a callbacks interface that all activities using this fragment must implement. It is called when an item in the navigation drawer is selected.  
 
-### The WorkflowItemFragment.java
-
 ## FlashScreenActivity.java
 The SplashscreenActiviy extends the ActionBarActivity. It implements 4 functions: ` onCreate, onCreateOptionsMenu, onOptionsItemSelected and onResume`  
 -	The `onResume()` function calls the superclass as such: `super.onResume`, then setups initial application settings.
@@ -158,7 +156,15 @@ private static Preference.OnPreferenceChangeListener sBindPreferenceSummaryToVal
 + The class `GeneralPreferenceFragment` extends `PreferenceFragment`. It is a fragment that shows general preferences only. It is used when the activity is showing a two-pane settings UI. It is defined in the HONEYCOMB android version.
 
 ## WorkflowDetailActivity.java
-This class implements the `ActionBarActivity`. It implements four fragments: `WorkflowAboutFragment, WorkflowLicenceFragment, WorkflowRunHistoryFragment, WorkflowdetailFragment`.  
++  This class implements the `ActionBarActivity`. It implements four fragments: `WorkflowAboutFragment, WorkflowLicenceFragment, WorkflowRunHistoryFragment, WorkflowdetailFragment`.  
++  defines the class `SectionsPagerAdapter` that returns a fragment corresponding to one of the sections/tabs/pages.
+```
+public class SectionsPagerAdapter extends FragmentPagerAdapter {
+
+        public SectionsPagerAdapter(FragmentManager fm) {
+            super(fm);
+        }
+```  
 
 ### WorkflowAboutFragment  
 This class extends the `Fragment` class. It uses the `WorkflowAboutFragment newInstance` factory method to create an instance of this fragment using some previously defined parameters: `mParam1` and `mParam2`. It returns A new instance of fragment WorkflowAboutFragment.
@@ -173,12 +179,64 @@ public static WorkflowAboutFragment newInstance(String param1, String param2) {
     }
 ```  
 
-### WorkflowLicenceFragment  
+### WorkflowLicenceFragment.java  
 This class implements same methods as the WorkflowAboutFragment. It implements the `onDetach()` function which is called when the fragment is no longer attached to its activity that is after `onDestroy()`.  
 
 ### WorkflowRunHistoryFragment  
+This class uses the newInstance() factory method to create an instance of this fragment using some provided parameters. It thus returns a new instance of fragment WorkflowRunHistoryFragment.
+
+### WorkflowdetailFragment.java  
+It defines and presents every detail information about a workflow.
++ It uses the factory method `newInstance()` to create and return a new instance of this fragment for a given section number.  
++  the class `public static void setWorkflowDetails(final Workflow wk){ ... }` presents every detail about a given workflow.
++  the function createTextView() creates and returns a new TextView
+```
+    public TextView createTextView(Context mcontext, String placeholder){
+        ...
+    }
+```
++ define a function createEdiText() to create and return a new EdiText view
+```
+    public EditText createEditText(Context ctx, int i){
+        ...
+    }
+```  
++  Define a class `private class WorkflowRunTask extends AsyncTask<String, Void, String>{ ... }` which fetches and computes the framework on which the run inputs are to be built and entered.
++  We define a class `WorkflowProcessTask` which sends request for the execution of a run on a Taverna server through the Taverna player using the Player API. This process passes through several steps as:  
+    1. Downloading and caching a local version of the workflow whose run we need.  
+    2. uploading the workflow through the portal to register it so a run can be generated from it. The request requires some authentication.  
+    3. Retrieving the results and extracting data required to create a run (the workflow_id) as provided by the results.  
+    4. Posting a run request to the player so that a new run can be created and started.  
+    5. retrieving a run framework so that users can know what types of input is expected for a successful run
+    6. retrieving and displaying run results.  
++  The function onPostExecute() receives a result from the player as a json describing the workflow that has just been uploaded along with key components that can be used to generate a run from thw workflow. A run is started that would fetch and build a sample UI for a workflow run to be executed the json result that describes the uploaded workflow.  
+```
+protected void onPostExecute(String s) {
+            progressDialog.dismiss();
+            System.out.println(s);
+            s = s.substring(1, s.length());
+            try {
+                JSONObject workflowJson = new JSONObject(s);
+                new WorkflowRunTask(getActivity()).execute(workflowJson.getString("id"));
+
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+
+        }
+```
++  The class `private class WorkflowDriveUpload extends  AsyncTask<String, Void, String>{ ... }` uploads workflows from myexperiment to DropBox.  
 
 
-### WorkflowdetailFragment  
+
+
+
+
+
+
+
+
+
+
 
 
